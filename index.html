@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Energy Vibe</title>
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050508;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- THE ENERGY CANVAS --- */
+        #energyCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- GLOWING BACKGROUND ORBS --- */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 0, 128, 0.15) 0%, rgba(0, 212, 255, 0) 70%);
+            top: -10%;
+            left: -10%;
+            z-index: 2;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow.secondary {
+            background: radial-gradient(circle, rgba(0, 255, 170, 0.12) 0%, rgba(0, 212, 255, 0) 70%);
+            bottom: -10%;
+            right: -10%;
+            top: auto;
+            left: auto;
+            animation: float 12s ease-in-out infinite alternate-reverse;
+        }
+
+        /* --- INTERACTIVE CARD MAIN CONTAINER --- */
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 450px;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: perspective(1000px);
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- ENERGETIC NEON TYPOGRAPHY --- */
+        h1 {
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            line-height: 0.9;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ff007f, #7000ff, #00f0ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 4s linear infinite;
+        }
+
+        p {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 1rem;
+            color: #a0a5b5;
+            margin-bottom: 35px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- THE POWER BUTTON --- */
+        .action-btn {
+            position: relative;
+            width: 100%;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffffff;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 0 0px rgba(255, 255, 255, 0);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.03);
+            background: #00ffaa;
+            box-shadow: 0 0 30px rgba(0, 255, 170, 0.6);
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 50px) scale(1.2); }
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow secondary"></div>
+
+    <canvas id="energyCanvas"></canvas>
+
+    <div class="card" id="mainCard">
+        <h1>UNLEASH<br>ENERGY</h1>
+        <p>Move your mouse around to bend the electric current. Click below to pulse the field.</p>
+        <button class="action-btn" id="pulseBtn">BOOST</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('energyCanvas');
+        const ctx = canvas.getContext('2d');
+        const card = document.getElementById('mainCard');
+        const btn = document.getElementById('pulseBtn');
+
+        let width, height;
+        let particles = [];
+        let mouse = { x: undefined, y: undefined, radius: 150 };
+
+        // Handle sizing
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Blueprint
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2 + 1;
+                // High speed vector for energetic vibe
+                this.speedX = (Math.random() - 0.5) * 5;
+                this.speedY = (Math.random() - 0.5) * 5;
+                this.color = Math.random() > 0.5 ? '#ff007f' : '#00f0ff';
+                this.life = Math.random() * 100 + 50;
+                this.maxLife = this.life;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Mouse interaction / Repel force
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.hypot(dx, dy);
+                
+                if (distance < mouse.radius) {
+                    let force = (mouse.radius - distance) / mouse.radius;
+                    let angle = Math.atan2(dy, dx);
+                    this.x -= Math.cos(angle) * force * 8;
+                    this.y -= Math.sin(angle) * force * 8;
+                }
+
+                this.life--;
+                if (this.life <= 0 || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.life / this.maxLife;
+                ctx.fill();
+            }
+        }
+
+        // Initialize particle array
+        function init() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+        }
+        init();
+
+        // Background Animation Loop
+        function animate() {
+            // Semi-transparent clearing creates a tracking/neon trail effect
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.15)';
+            ctx.globalAlpha = 1;
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw interconnected energy lines
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.hypot(dx, dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = particles[i].color;
+                        ctx.globalAlpha = (1 - (dist / 120)) * 0.25;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- INTERACTIVE ACTIONS ---
+
+        // Track Mouse
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+        // 3D Card tilt effect on mouse movement
+        window.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.clientX) / 25;
+            let yAxis = (window.innerHeight / 2 - e.clientY) / 25;
+            card.style.transform = `perspective(1000px) rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Reset card tilt when mouse leaves window
+        window.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg)`;
+        });
+
+        // Button Action: Temporary burst of extreme speed
+        btn.addEventListener('click', () => {
+            particles.forEach(p => {
+                p.speedX *= 4;
+                p.speedY *= 4;
+                p.color = '#00ffaa'; // Changes everything to flash neon green temporarily
+            });
+            
+            // Flash effect on the background
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.4;
+            ctx.fillRect(0, 0, width, height);
+        });
+    </script>
+</body>
+</html>

@@ -3,358 +3,540 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Offline Energy Player</title>
+    <title>Quantum Risk & Asset Multiplier Engine</title>
     <style>
-        /* --- RESET & BASE STYLES --- */
+        /* --- BRANDING & HIGH-ENERGY CORE DESIGN --- */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body, html {
             width: 100%;
             height: 100%;
-            overflow: hidden;
-            background-color: #050508;
-            color: #ffffff;
+            background-color: #06070d;
+            color: #f1f3f9;
+            overflow-x: hidden;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* --- CONTROL PANEL SIDEBAR --- */
+        .sidebar {
+            background: #0b0d19;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
             display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* --- BACKGROUND ENERGETIC GLOW --- */
-        .ambient-glow {
-            position: absolute;
-            width: 700px;
-            height: 700px;
-            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, rgba(5, 5, 8, 0) 70%);
-            top: -20%;
-            right: -10%;
-            z-index: 1;
-            animation: pulseGlow 6s ease-in-out infinite alternate;
-        }
-
-        .ambient-glow.secondary {
-            background: radial-gradient(circle, rgba(255, 0, 127, 0.12) 0%, rgba(5, 5, 8, 0) 70%);
-            bottom: -20%;
-            left: -10%;
-            animation: pulseGlow 9s ease-in-out infinite alternate-reverse;
-        }
-
-        /* --- PLAYER CONTAINER --- */
-        .player-container {
-            position: relative;
+            flex-direction: column;
+            justify-content: space-between;
             z-index: 10;
-            width: 90%;
-            max-width: 420px;
-            padding: 35px 25px;
-            background: rgba(255, 255, 255, 0.02);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 30px;
-            text-align: center;
-            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6),
-                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
         }
 
-        /* --- ENERGETIC VISUALIZER VINYL --- */
-        .visualizer-zone {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 30px auto;
+        .brand {
             display: flex;
-            justify-content: center;
             align-items: center;
-        }
-
-        .vinyl {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: radial-gradient(circle, #050508 30%, #111 31%, #222 60%, #050508 100%);
-            border: 4px solid #ff007f;
-            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4), inset 0 0 15px rgba(0, 240, 255, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            animation: spin 4s linear infinite;
-            animation-play-state: paused;
-            transition: border-color 0.5s;
-        }
-
-        .vinyl-center {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, #00f0ff, #ff007f);
-            border-radius: 50%;
-            box-shadow: 0 0 10px rgba(255,255,255,0.5);
-        }
-
-        /* Active playing state modifiers */
-        .player-container.is-playing .vinyl {
-            animation-play-state: running;
-            border-color: #00ffaa;
-            box-shadow: 0 0 30px rgba(0, 255, 170, 0.6);
-        }
-
-        /* --- FILE UPLOADER (OFFLINE SOURCE) --- */
-        .file-input-wrapper {
-            margin-bottom: 25px;
-        }
-
-        .file-label {
-            display: inline-block;
-            padding: 12px 24px;
-            background: linear-gradient(90deg, #ff007f, #7000ff);
-            color: white;
-            border-radius: 50px;
-            cursor: pointer;
-            font-size: 0.85rem;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
             letter-spacing: 1px;
+            color: #00ffaa;
             text-transform: uppercase;
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 20px rgba(255, 0, 127, 0.2);
         }
 
-        .file-label:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 25px rgba(255, 0, 127, 0.4);
-            letter-spacing: 1.5px;
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        /* --- TRACK INFO --- */
-        .track-title {
-            font-size: 1.4rem;
-            text-transform: uppercase;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-bottom: 5px;
-            background: linear-gradient(90deg, #ffffff, #a0a5b5);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .track-status {
-            font-family: system-ui, sans-serif;
-            font-size: 0.85rem;
-            color: #00f0ff;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 25px;
-        }
-
-        /* --- PROGRESS BAR --- */
-        .progress-container {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            cursor: pointer;
-            margin-bottom: 30px;
-            position: relative;
-        }
-
-        .progress-bar {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #00f0ff, #00ffaa);
-            border-radius: 10px;
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            background: #00ffaa;
+            border-radius: 50%;
             box-shadow: 0 0 10px #00ffaa;
-            transition: width 0.1s linear;
+            animation: pulse 1.5s infinite;
         }
 
-        /* --- CONTROLS --- */
-        .controls {
+        .wallet-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 16px;
+            margin: 25px 0;
+        }
+
+        .wallet-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .wallet-balance {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 5px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            position: relative;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
+            background: #111424;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
         }
 
-        .ctrl-btn {
+        .input-wrapper input {
+            width: 100%;
             background: none;
             border: none;
+            padding: 14px;
             color: white;
-            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
             outline: none;
-            transition: transform 0.2s;
         }
 
-        .ctrl-btn:active {
-            transform: scale(0.9);
+        .input-action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: #94a3b8;
+            padding: 0 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
         }
 
-        .play-pause-btn {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: #ffffff;
+        .input-action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .main-action-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-ready {
+            background: #00ffaa;
             color: #050508;
+            box-shadow: 0 0 25px rgba(0, 255, 170, 0.3);
+        }
+
+        .btn-active {
+            background: #ff0055;
+            color: white;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.4);
+        }
+
+        .btn-disabled {
+            background: #1e293b;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* --- STAGE AREA --- */
+        .stage {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: #080912;
+        }
+
+        /* --- MULTIPLIER LIVE BOARD --- */
+        .history-strip {
+            height: 50px;
+            background: #0b0d19;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 10px;
+            overflow-x: hidden;
+        }
+
+        .history-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            animation: slideIn 0.3s ease;
+        }
+
+        .badge-win { background: rgba(0, 255, 170, 0.1); color: #00ffaa; border: 1px solid rgba(0, 255, 170, 0.2); }
+        .badge-loss { background: rgba(255, 0, 85, 0.1); color: #ff0055; border: 1px solid rgba(255, 0, 85, 0.2); }
+
+        /* --- VISUALIZER AND PLOT AREA --- */
+        .simulation-viewport {
+            flex: 1;
+            position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .play-pause-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 15px 25px rgba(255, 255, 255, 0.25);
+        #plotCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
         }
 
-        .play-pause-btn svg {
-            width: 28px;
-            height: 28px;
-            fill: currentColor;
-            transition: transform 0.2s;
+        .multiplier-display {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            pointer-events: none;
+            user-select: none;
         }
 
-        /* --- KEYFRAMES --- */
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .multiplier-value {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+            color: #ffffff;
+            transition: color 0.1s ease;
         }
 
-        @keyframes pulseGlow {
-            0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
-            100% { transform: scale(1.2) translate(-30px, 20px); opacity: 1; }
+        .multiplier-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 10px;
+        }
+
+        /* --- ENGINE STATES INDICATION --- */
+        .state-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(11, 13, 25, 0.8);
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
     </style>
 </head>
 <body>
 
-    <div class="ambient-glow"></div>
-    <div class="ambient-glow secondary"></div>
+    <div class="dashboard">
+        <!-- CONTROL CONSOLE -->
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="pulse-indicator"></div>
+                    <span>RiskEngine v1.0</span>
+                </div>
 
-    <div class="player-container" id="player">
-        
-        <div class="visualizer-zone">
-            <div class="vinyl">
-                <div class="vinyl-center"></div>
+                <div class="wallet-card">
+                    <div class="wallet-label">Available Liquidity</div>
+                    <div class="wallet-balance">$<span id="balanceDisplay">1000.00</span></div>
+                </div>
+
+                <!-- Input Field: Allocation -->
+                <div class="input-group">
+                    <label>Risk Allocation ($)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="betInput" value="10" min="1" step="1">
+                        <button class="input-action-btn" id="btnMin">MIN</button>
+                        <button class="input-action-btn" id="btnMax">MAX</button>
+                    </div>
+                </div>
+
+                <!-- Input Field: Target Threshold -->
+                <div class="input-group">
+                    <label>Auto-Liquidate Target</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="targetInput" value="2.00" min="1.01" step="0.1">
+                        <button class="input-action-btn" id="btn2x">2x</button>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class="file-input-wrapper">
-            <label for="fileInput" class="file-label">Load Local Track</label>
-            <input type="file" id="fileInput" accept="audio/*">
-        </div>
+            <div>
+                <button class="main-action-btn btn-ready" id="actionBtn">Initialize Lock</button>
+            </div>
+        </aside>
 
-        <div class="track-info">
-            <div class="track-title" id="title">No Track Loaded</div>
-            <div class="track-status" id="status">Offline Mode</div>
-        </div>
+        <!-- LIVE EXECUTION GRAPH AND SIMULATOR -->
+        <main class="stage">
+            <!-- Dynamic Micro-ledger logs -->
+            <div class="history-strip" id="historyStrip"></div>
 
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
+            <!-- Monitoring Status Banner -->
+            <div class="state-overlay">
+                <span id="engineStatusText" style="color: #64748b;">ENGINE IDLE</span>
+            </div>
 
-        <div class="controls">
-            <button class="ctrl-btn play-pause-btn" id="playBtn" disabled>
-                <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-        </div>
-
+            <!-- Viewport Rendering Workspace -->
+            <div class="simulation-viewport">
+                <canvas id="plotCanvas"></canvas>
+                
+                <div class="multiplier-display">
+                    <div class="multiplier-value" id="multValue">1.00x</div>
+                    <div class="multiplier-label" id="multLabel">System Armed</div>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <audio id="audioEngine"></audio>
-
     <script>
-        const fileInput = document.getElementById('fileInput');
-        const audioEngine = document.getElementById('audioEngine');
-        const player = document.getElementById('player');
-        const playBtn = document.getElementById('playBtn');
-        const playIcon = document.getElementById('playIcon');
-        const pauseIcon = document.getElementById('pauseIcon');
-        const trackTitle = document.getElementById('title');
-        const trackStatus = document.getElementById('status');
-        const progressBar = document.getElementById('progressBar');
-        const progressContainer = document.getElementById('progressContainer');
+        // --- REAL-TIME ENGINE STATE CONFIGURATION ---
+        const ENGINE_STATE = { IDLE: 'IDLE', RUNNING: 'RUNNING', CRASHED: 'CRASHED', PRE_ROUND: 'PRE_ROUND' };
+        let currentEngineState = ENGINE_STATE.IDLE;
 
-        // --- HANDLE LOCAL OFFLINE FILE LOADING ---
-        fileInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+        // Core variables
+        let systemBalance = 1000.00;
+        let currentAllocation = 10.00;
+        let runningMultiplier = 1.00;
+        let scheduledCrashPoint = 1.00;
+        let growthTimeFactor = 0;
+        let animationFrameId = null;
 
-            // Update details safely from file metadata
-            trackTitle.textContent = file.name.replace(/\.[^/.]+$/, ""); 
-            trackStatus.textContent = "Ready to Drop";
+        // Dom Elements
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const betInput = document.getElementById('betInput');
+        const targetInput = document.getElementById('targetInput');
+        const actionBtn = document.getElementById('actionBtn');
+        const multValue = document.getElementById('multValue');
+        const multLabel = document.getElementById('multLabel');
+        const historyStrip = document.getElementById('historyStrip');
+        const engineStatusText = document.getElementById('engineStatusText');
+        
+        // Canvas Setup
+        const canvas = document.getElementById('plotCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-            // Turn file object into local binary stream url
-            const fileURL = URL.createObjectURL(file);
-            audioEngine.src = fileURL;
-            
-            // Enable control infrastructure
-            playBtn.disabled = false;
-            resetPlayerUI();
-            
-            // Auto play immediately on drop
-            togglePlay();
-        });
-
-        // --- TOGGLE INTERACTION SYSTEM ---
-        function togglePlay() {
-            if (audioEngine.paused) {
-                audioEngine.play()
-                    .then(() => {
-                        player.classList.add('is-playing');
-                        playIcon.style.display = 'none';
-                        pauseIcon.style.display = 'block';
-                        trackStatus.textContent = "Playing Live";
-                    })
-                    .catch(err => console.log("Playback interaction error:", err));
-            } else {
-                audioEngine.pause();
-                player.classList.remove('is-playing');
-                playIcon.style.display = 'block';
-                pauseIcon.style.display = 'none';
-                trackStatus.textContent = "Paused";
-            }
+        // --- MATHEMATICAL CRASH POINT PROBABILITY ENGINE ---
+        function calculateCrashPoint() {
+            const e = Math.random();
+            // Real algorithmic game matrix logic (House Edge: ~3%)
+            if (e < 0.03) return 1.00; 
+            return parseFloat((0.97 / (1 - e)).toFixed(2));
         }
 
-        playBtn.addEventListener('click', togglePlay);
+        // --- ENGINE LOOP TIMING AND EXECUTION ---
+        function runSimulation() {
+            if (currentEngineState !== ENGINE_STATE.RUNNING) return;
 
-        // --- PROGRESS & SEEK ENGINE ---
-        audioEngine.addEventListener('timeupdate', () => {
-            const { duration, currentTime } = audioEngine;
-            if (duration) {
-                const progressPercent = (currentTime / duration) * 100;
-                progressBar.style.width = `${progressPercent}%`;
+            growthTimeFactor += 0.012; // Controls graph acceleration scale
+            // Exponential progression formula: f(x) = e^(0.06 * t)
+            runningMultiplier = Math.exp(0.06 * growthTimeFactor);
+
+            // Render live text changes
+            multValue.textContent = `${runningMultiplier.toFixed(2)}x`;
+            multValue.style.color = "#ffffff";
+
+            // Trigger Real-time Target Auto-Liquidation checks
+            let targetVal = parseFloat(targetInput.value);
+            if (!isNaN(targetVal) && runningMultiplier >= targetVal) {
+                liquidateAsset();
+                return;
             }
-        });
 
-        // Click on timeline to seek position
-        progressContainer.addEventListener('click', (e) => {
-            const width = progressContainer.clientWidth;
-            const clickX = e.offsetX;
-            const duration = audioEngine.duration;
-
-            if (duration) {
-                audioEngine.currentTime = (clickX / width) * duration;
+            // SYSTEM COLLAPSE RISK BREAKPOINT TRIGGERED
+            if (runningMultiplier >= scheduledCrashPoint) {
+                triggerSystemCrash();
+                return;
             }
-        });
 
-        // Handle Track Ending automatically
-        audioEngine.addEventListener('ended', () => {
-            resetPlayerUI();
-            trackStatus.textContent = "Track Finished";
-        });
-
-        function resetPlayerUI() {
-            player.classList.remove('is-playing');
-            playIcon.style.display = 'block';
-            pauseIcon.style.display = 'none';
-            progressBar.style.width = '0%';
+            renderGraph();
+            animationFrameId = requestAnimationFrame(runSimulation);
         }
+
+        // --- CANVAS DYNAMIC GRAPH CHART RENDERING ---
+        function renderGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            let w = canvas.width;
+            let h = canvas.height;
+            
+            // Generate proportional drawing vectors matching execution curves
+            let progressionX = Math.min((growthTimeFactor / 15) * w, w * 0.75);
+            let progressionY = h - Math.min(( (runningMultiplier - 1) / 5) * h, h * 0.75) - 50;
+
+            // Vector Curve Drawing Pass
+            ctx.beginPath();
+            ctx.moveTo(0, h - 50);
+            ctx.quadraticCurveTo(progressionX * 0.5, h - 50, progressionX, progressionY);
+            ctx.strokeStyle = '#00ffaa';
+            ctx.lineWidth = 5;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = 'rgba(0, 255, 170, 0.4)';
+            ctx.stroke();
+            ctx.shadowBlur = 0; // Reset canvas effects container safely
+
+            // Draw current structural locator dot
+            ctx.beginPath();
+            ctx.arc(progressionX, progressionY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+        }
+
+        // --- WORKFLOW BUTTON TRIGGERS ---
+        actionBtn.addEventListener('click', () => {
+            if (currentEngineState === ENGINE_STATE.IDLE) {
+                // Initialize Allocation Phase
+                let allocationAttempt = parseFloat(betInput.value);
+                if (allocationAttempt > systemBalance || allocationAttempt <= 0 || isNaN(allocationAttempt)) {
+                    alert("Invalid allocation volume against current balances.");
+                    return;
+                }
+
+                currentAllocation = allocationAttempt;
+                systemBalance -= currentAllocation;
+                updateBalanceDisplay();
+
+                // Lock Control State Machine
+                currentEngineState = ENGINE_STATE.RUNNING;
+                scheduledCrashPoint = calculateCrashPoint();
+                growthTimeFactor = 0;
+                
+                engineStatusText.textContent = "CORE EXECUTION ACTIVE";
+                engineStatusText.style.color = "#00ffaa";
+                multLabel.textContent = "Scaling Asset...";
+
+                actionBtn.textContent = "Liquidate Asset / Cashout";
+                actionBtn.className = "main-action-btn btn-active";
+
+                runSimulation();
+            } else if (currentEngineState === ENGINE_STATE.RUNNING) {
+                // Manual User Liquidate Request
+                liquidateAsset();
+            } else if (currentEngineState === ENGINE_STATE.CRASHED) {
+                // Reset platform loop to initial parameters safely
+                currentEngineState = ENGINE_STATE.IDLE;
+                multValue.textContent = "1.00x";
+                multValue.style.color = "#ffffff";
+                multLabel.textContent = "System Armed";
+                engineStatusText.textContent = "ENGINE IDLE";
+                engineStatusText.style.color = "#64748b";
+                
+                actionBtn.textContent = "Initialize Lock";
+                actionBtn.className = "main-action-btn btn-ready";
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        // --- ASSET LIQUIDATION (SUCCESS HANDLER) ---
+        function liquidateAsset() {
+            cancelAnimationFrame(animationFrameId);
+            
+            let payout = currentAllocation * runningMultiplier;
+            systemBalance += payout;
+            updateBalanceDisplay();
+
+            logToLedger(runningMultiplier, true);
+
+            multValue.style.color = "#00ffaa";
+            multLabel.textContent = `Liquidation Complete! +$${payout.toFixed(2)}`;
+            
+            setEngineToCrashedState("ASSET SECURED");
+        }
+
+        // --- SYSTEM CRASH (LOSS HANDLER) ---
+        function triggerSystemCrash() {
+            cancelAnimationFrame(animationFrameId);
+            
+            logToLedger(scheduledCrashPoint, false);
+
+            multValue.textContent = "CRASHED";
+            multValue.style.color = "#ff0055";
+            multLabel.textContent = `Breakout Point triggered at ${scheduledCrashPoint.toFixed(2)}x`;
+
+            // Draw a red flash strike on failure point
+            ctx.strokeStyle = '#ff0055';
+            ctx.stroke();
+
+            setEngineToCrashedState("SYSTEM RUPTURED");
+        }
+
+        // --- SHARED RECYCLING STATES UTILITY ---
+        function setEngineToCrashedState(statusMsg) {
+            currentEngineState = ENGINE_STATE.CRASHED;
+            engineStatusText.textContent = statusMsg;
+            engineStatusText.style.color = "#ff0055";
+            
+            actionBtn.textContent = "Purge and Reset Engine";
+            actionBtn.className = "main-action-btn btn-ready";
+        }
+
+        function updateBalanceDisplay() {
+            balanceDisplay.textContent = systemBalance.toFixed(2);
+        }
+
+        function logToLedger(val, isWin) {
+            const node = document.createElement('div');
+            node.className = `history-badge ${isWin ? 'badge-win' : 'badge-loss'}`;
+            node.textContent = `${val.toFixed(2)}x`;
+            
+            // Keep recent operations cleanly organized
+            if (historyStrip.children.length > 12) {
+                historyStrip.removeChild(historyStrip.lastChild);
+            }
+            historyStrip.insertBefore(node, historyStrip.firstChild);
+        }
+
+        // --- PANEL CONTROL UTILITIES ---
+        document.getElementById('btnMin').addEventListener('click', () => betInput.value = 1);
+        document.getElementById('btnMax').addEventListener('click', () => betInput.value = Math.floor(systemBalance));
+        document.getElementById('btn2x').addEventListener('click', () => targetInput.value = "2.00");
     </script>
 </body>
 </html>

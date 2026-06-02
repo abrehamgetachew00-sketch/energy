@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>High Energy Vibe</title>
+    <title>Offline Energy Player</title>
     <style>
         /* --- RESET & BASE STYLES --- */
         * {
@@ -24,120 +24,209 @@
             align-items: center;
         }
 
-        /* --- THE ENERGY CANVAS --- */
-        #energyCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        /* --- GLOWING BACKGROUND ORBS --- */
+        /* --- BACKGROUND ENERGETIC GLOW --- */
         .ambient-glow {
             position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(255, 0, 128, 0.15) 0%, rgba(0, 212, 255, 0) 70%);
-            top: -10%;
-            left: -10%;
-            z-index: 2;
-            animation: float 8s ease-in-out infinite alternate;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, rgba(5, 5, 8, 0) 70%);
+            top: -20%;
+            right: -10%;
+            z-index: 1;
+            animation: pulseGlow 6s ease-in-out infinite alternate;
         }
 
         .ambient-glow.secondary {
-            background: radial-gradient(circle, rgba(0, 255, 170, 0.12) 0%, rgba(0, 212, 255, 0) 70%);
-            bottom: -10%;
-            right: -10%;
-            top: auto;
-            left: auto;
-            animation: float 12s ease-in-out infinite alternate-reverse;
+            background: radial-gradient(circle, rgba(255, 0, 127, 0.12) 0%, rgba(5, 5, 8, 0) 70%);
+            bottom: -20%;
+            left: -10%;
+            animation: pulseGlow 9s ease-in-out infinite alternate-reverse;
         }
 
-        /* --- INTERACTIVE CARD MAIN CONTAINER --- */
-        .card {
+        /* --- PLAYER CONTAINER --- */
+        .player-container {
             position: relative;
             z-index: 10;
             width: 90%;
-            max-width: 450px;
-            padding: 40px 30px;
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
+            max-width: 420px;
+            padding: 35px 25px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
             text-align: center;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            transform: perspective(1000px);
-            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
         }
 
-        /* --- ENERGETIC NEON TYPOGRAPHY --- */
-        h1 {
-            font-size: 3rem;
-            text-transform: uppercase;
-            letter-spacing: -1px;
-            line-height: 0.9;
-            margin-bottom: 15px;
-            background: linear-gradient(135deg, #ff007f, #7000ff, #00f0ff);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: textShimmer 4s linear infinite;
-        }
-
-        p {
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 1rem;
-            color: #a0a5b5;
-            margin-bottom: 35px;
-            font-weight: 500;
-            letter-spacing: 0.5px;
-        }
-
-        /* --- THE POWER BUTTON --- */
-        .action-btn {
+        /* --- ENERGETIC VISUALIZER VINYL --- */
+        .visualizer-zone {
             position: relative;
-            width: 100%;
-            padding: 16px 32px;
-            font-size: 1.1rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #ffffff;
-            background: #ffffff;
-            color: #000000;
-            border: none;
-            border-radius: 14px;
-            cursor: pointer;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-            box-shadow: 0 0 0px rgba(255, 255, 255, 0);
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        .action-btn:hover {
-            transform: scale(1.03);
-            background: #00ffaa;
+        .vinyl {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #050508 30%, #111 31%, #222 60%, #050508 100%);
+            border: 4px solid #ff007f;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4), inset 0 0 15px rgba(0, 240, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: spin 4s linear infinite;
+            animation-play-state: paused;
+            transition: border-color 0.5s;
+        }
+
+        .vinyl-center {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00f0ff, #ff007f);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Active playing state modifiers */
+        .player-container.is-playing .vinyl {
+            animation-play-state: running;
+            border-color: #00ffaa;
             box-shadow: 0 0 30px rgba(0, 255, 170, 0.6);
         }
 
-        .action-btn:active {
-            transform: scale(0.98);
+        /* --- FILE UPLOADER (OFFLINE SOURCE) --- */
+        .file-input-wrapper {
+            margin-bottom: 25px;
         }
 
-        /* --- ANIMATIONS --- */
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(100px, 50px) scale(1.2); }
+        .file-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(90deg, #ff007f, #7000ff);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 0, 127, 0.2);
         }
 
-        @keyframes textShimmer {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(255, 0, 127, 0.4);
+            letter-spacing: 1.5px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* --- TRACK INFO --- */
+        .track-title {
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #ffffff, #a0a5b5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .track-status {
+            font-family: system-ui, sans-serif;
+            font-size: 0.85rem;
+            color: #00f0ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00f0ff, #00ffaa);
+            border-radius: 10px;
+            box-shadow: 0 0 10px #00ffaa;
+            transition: width 0.1s linear;
+        }
+
+        /* --- CONTROLS --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.2s;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.9);
+        }
+
+        .play-pause-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #050508;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .play-pause-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 25px rgba(255, 255, 255, 0.25);
+        }
+
+        .play-pause-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+            transition: transform 0.2s;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
+            100% { transform: scale(1.2) translate(-30px, 20px); opacity: 1; }
         }
     </style>
 </head>
@@ -146,160 +235,126 @@
     <div class="ambient-glow"></div>
     <div class="ambient-glow secondary"></div>
 
-    <canvas id="energyCanvas"></canvas>
+    <div class="player-container" id="player">
+        
+        <div class="visualizer-zone">
+            <div class="vinyl">
+                <div class="vinyl-center"></div>
+            </div>
+        </div>
 
-    <div class="card" id="mainCard">
-        <h1>UNLEASH<br>ENERGY</h1>
-        <p>Move your mouse around to bend the electric current. Click below to pulse the field.</p>
-        <button class="action-btn" id="pulseBtn">BOOST</button>
+        <div class="file-input-wrapper">
+            <label for="fileInput" class="file-label">Load Local Track</label>
+            <input type="file" id="fileInput" accept="audio/*">
+        </div>
+
+        <div class="track-info">
+            <div class="track-title" id="title">No Track Loaded</div>
+            <div class="track-status" id="status">Offline Mode</div>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="controls">
+            <button class="ctrl-btn play-pause-btn" id="playBtn" disabled>
+                <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+        </div>
+
     </div>
 
+    <audio id="audioEngine"></audio>
+
     <script>
-        const canvas = document.getElementById('energyCanvas');
-        const ctx = canvas.getContext('2d');
-        const card = document.getElementById('mainCard');
-        const btn = document.getElementById('pulseBtn');
+        const fileInput = document.getElementById('fileInput');
+        const audioEngine = document.getElementById('audioEngine');
+        const player = document.getElementById('player');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const trackTitle = document.getElementById('title');
+        const trackStatus = document.getElementById('status');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
 
-        let width, height;
-        let particles = [];
-        let mouse = { x: undefined, y: undefined, radius: 150 };
+        // --- HANDLE LOCAL OFFLINE FILE LOADING ---
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
 
-        // Handle sizing
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
+            // Update details safely from file metadata
+            trackTitle.textContent = file.name.replace(/\.[^/.]+$/, ""); 
+            trackStatus.textContent = "Ready to Drop";
 
-        // Particle Blueprint
-        class Particle {
-            constructor() {
-                this.reset();
-            }
-
-            reset() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.size = Math.random() * 2 + 1;
-                // High speed vector for energetic vibe
-                this.speedX = (Math.random() - 0.5) * 5;
-                this.speedY = (Math.random() - 0.5) * 5;
-                this.color = Math.random() > 0.5 ? '#ff007f' : '#00f0ff';
-                this.life = Math.random() * 100 + 50;
-                this.maxLife = this.life;
-            }
-
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                // Mouse interaction / Repel force
-                let dx = mouse.x - this.x;
-                let dy = mouse.y - this.y;
-                let distance = Math.hypot(dx, dy);
-                
-                if (distance < mouse.radius) {
-                    let force = (mouse.radius - distance) / mouse.radius;
-                    let angle = Math.atan2(dy, dx);
-                    this.x -= Math.cos(angle) * force * 8;
-                    this.y -= Math.sin(angle) * force * 8;
-                }
-
-                this.life--;
-                if (this.life <= 0 || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
-                    this.reset();
-                }
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.globalAlpha = this.life / this.maxLife;
-                ctx.fill();
-            }
-        }
-
-        // Initialize particle array
-        function init() {
-            particles = [];
-            for (let i = 0; i < 80; i++) {
-                particles.push(new Particle());
-            }
-        }
-        init();
-
-        // Background Animation Loop
-        function animate() {
-            // Semi-transparent clearing creates a tracking/neon trail effect
-            ctx.fillStyle = 'rgba(5, 5, 8, 0.15)';
-            ctx.globalAlpha = 1;
-            ctx.fillRect(0, 0, width, height);
-
-            // Draw interconnected energy lines
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    let dx = particles[i].x - particles[j].x;
-                    let dy = particles[i].y - particles[j].y;
-                    let dist = Math.hypot(dx, dy);
-
-                    if (dist < 120) {
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = particles[i].color;
-                        ctx.globalAlpha = (1 - (dist / 120)) * 0.25;
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(animate);
-        }
-        animate();
-
-        // --- INTERACTIVE ACTIONS ---
-
-        // Track Mouse
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-        });
-
-        window.addEventListener('mouseout', () => {
-            mouse.x = undefined;
-            mouse.y = undefined;
-        });
-
-        // 3D Card tilt effect on mouse movement
-        window.addEventListener('mousemove', (e) => {
-            let xAxis = (window.innerWidth / 2 - e.clientX) / 25;
-            let yAxis = (window.innerHeight / 2 - e.clientY) / 25;
-            card.style.transform = `perspective(1000px) rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
-        });
-
-        // Reset card tilt when mouse leaves window
-        window.addEventListener('mouseleave', () => {
-            card.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg)`;
-        });
-
-        // Button Action: Temporary burst of extreme speed
-        btn.addEventListener('click', () => {
-            particles.forEach(p => {
-                p.speedX *= 4;
-                p.speedY *= 4;
-                p.color = '#00ffaa'; // Changes everything to flash neon green temporarily
-            });
+            // Turn file object into local binary stream url
+            const fileURL = URL.createObjectURL(file);
+            audioEngine.src = fileURL;
             
-            // Flash effect on the background
-            ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = 0.4;
-            ctx.fillRect(0, 0, width, height);
+            // Enable control infrastructure
+            playBtn.disabled = false;
+            resetPlayerUI();
+            
+            // Auto play immediately on drop
+            togglePlay();
         });
+
+        // --- TOGGLE INTERACTION SYSTEM ---
+        function togglePlay() {
+            if (audioEngine.paused) {
+                audioEngine.play()
+                    .then(() => {
+                        player.classList.add('is-playing');
+                        playIcon.style.display = 'none';
+                        pauseIcon.style.display = 'block';
+                        trackStatus.textContent = "Playing Live";
+                    })
+                    .catch(err => console.log("Playback interaction error:", err));
+            } else {
+                audioEngine.pause();
+                player.classList.remove('is-playing');
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+                trackStatus.textContent = "Paused";
+            }
+        }
+
+        playBtn.addEventListener('click', togglePlay);
+
+        // --- PROGRESS & SEEK ENGINE ---
+        audioEngine.addEventListener('timeupdate', () => {
+            const { duration, currentTime } = audioEngine;
+            if (duration) {
+                const progressPercent = (currentTime / duration) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+        });
+
+        // Click on timeline to seek position
+        progressContainer.addEventListener('click', (e) => {
+            const width = progressContainer.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audioEngine.duration;
+
+            if (duration) {
+                audioEngine.currentTime = (clickX / width) * duration;
+            }
+        });
+
+        // Handle Track Ending automatically
+        audioEngine.addEventListener('ended', () => {
+            resetPlayerUI();
+            trackStatus.textContent = "Track Finished";
+        });
+
+        function resetPlayerUI() {
+            player.classList.remove('is-playing');
+            playIcon.style.display = 'block';
+            pauseIcon.style.display = 'none';
+            progressBar.style.width = '0%';
+        }
     </script>
 </body>
 </html>
